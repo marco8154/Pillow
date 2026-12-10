@@ -298,7 +298,7 @@ def _maketile(
         raise ValueError(msg)
 
     tiles = []
-    compression = i16(file.read(2))
+    compression = i16(ImageFile._safe_read(file, 2))
     offset = file.tell()
     if compression == 0:
         #

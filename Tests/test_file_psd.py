@@ -208,6 +208,19 @@ def test_negative_tile_size(bbox: tuple[int, int, int, int]) -> None:
         PsdImagePlugin._maketile(fp, "RGB", bbox, 3)
 
 
+def test_missing_tile_compression() -> None:
+    # Layer channel data ends before the compression type
+    fp = io.BytesIO(b"")
+    with pytest.raises(OSError, match="Truncated File Read"):
+        PsdImagePlugin._maketile(fp, "RGB", (0, 0, 1, 1), 3)
+
+    # Truncated before the compression type of the composite image
+    with open("Tests/images/hopper.psd", "rb") as f:
+        data = f.read(126800)
+    with pytest.raises(OSError, match="Truncated File Read"):
+        Image.open(io.BytesIO(data))
+
+
 def test_large_bytecounts() -> None:
     # The declared height requires a packbits bytecounts table of ~26 GB.
     # Reading it must fail cleanly instead of attempting a huge allocation.
